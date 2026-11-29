@@ -1,5 +1,17 @@
 # between-the-lines
 
+**[Codex plugin releases](https://github.com/rohanmenon1/between-the-lines/releases?q=codex-v)** · [Plugin documentation and changelog](https://github.com/rohanmenon1/between-the-lines/tree/marketplace)
+
+Install the Codex plugin from its public marketplace:
+
+```sh
+codex plugin marketplace add rohanmenon1/between-the-lines@marketplace
+codex plugin add between-the-lines@between-the-lines
+```
+
+The Codex plugin uses independent semantic versions tagged `codex-vMAJOR.MINOR.PATCH`. Each tagged release must pass the Windows installation and regression tests before CI publishes the ZIP, checksum, and updated marketplace catalog.
+
+
 The [build-small branch](https://github.com/rohanmenon1/between-the-lines/tree/build-small)
 preserves the original Gradio hackathon submission. Try it on
 [Hugging Face Spaces](https://huggingface.co/spaces/coolbeanz79/between-the-lines).
