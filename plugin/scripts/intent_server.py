@@ -28,12 +28,12 @@ TOOL = {
 SEARCH = {
     "name": "search_intent",
     "description": "Find candidate Python functions by embedding similarity to reviewed intent. "
-                   "Inspect the returned code before relying on a match. Results can be empty.",
+                   "Refreshes derived embeddings in intent.json on demand. Verify matches in source.",
     "inputSchema": {"type": "object", "properties": {
         "workspace": {"type": "string", "description": "Absolute active Git checkout path."},
         "query": {"type": "string", "minLength": 1, "maxLength": 512}},
         "required": ["workspace", "query"], "additionalProperties": False},
-    "annotations": {"readOnlyHint": True, "openWorldHint": False},
+    "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False},
 }
 
 

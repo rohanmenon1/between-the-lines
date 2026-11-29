@@ -9,6 +9,10 @@ editing. Similarity is a ranking signal, not a confidence probability.
 The package includes the MIT-licensed potion-base-2M vocabulary and weights
 from [MinishLab](https://huggingface.co/minishlab/potion-base-2M/tree/389b9f64be5aa4ae7a6bc6fe95ef20ce485ae5da).
 The encoder pools token vectors on demand using Python's standard library.
+Approved changes to intent text set `embedding.dirty` in `intent.json`. The
+next semantic search stores the normalized vector as base64-encoded float32s
+and clears the flag. A hash of the intent and encoder version also detects
+manual edits and encoder upgrades. Exact lookups never refresh embeddings.
 
 Preview one Python comment grounded in the user's original task. Codex writes
 the text and the harness compares the AST before and after inserting it.
