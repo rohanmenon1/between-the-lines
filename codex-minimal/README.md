@@ -29,7 +29,7 @@ returns the method's record and up to 32 direct calls. Only current entries
 include rationale. Codex can choose this tool before editing. No repository
 instructions or prior annotation turn are required.
 
-1. Run `codex plugin marketplace add <absolute path to codex-minimal>`.
+1. Run `codex plugin marketplace add rohanmenon1/between-the-lines@marketplace`.
 2. Install **between-the-lines** in the Codex Plugins Directory.
 3. Review and approve the four hooks in a trusted workspace.
 4. Ask Codex to update an existing Python function using `apply_patch`. Give a
