@@ -13,7 +13,7 @@ from hashlib import sha256
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-from intent import lookup, read_records, repository_root, source_path
+from intent import MAP_LIMIT, lookup, read_records, repository_root, reviewed_fields, source_path
 from turn import handle, read, save, state_path
 
 
@@ -136,7 +136,7 @@ def main():
             target = context["result"]
             previous = read_records(workspace).get(target["path"], {}).get(target["symbol"])
             entry = {"intent": fields["comment"].strip(), "ast_hash": target["ast_hash"]}
-            change = {"path": target["path"], "symbol": target["symbol"], "before": previous, "after": entry}
+            change = {"path": target["path"], "symbol": target["symbol"], "before": reviewed_fields(previous), "after": entry}
             state["intent_change"] = change
             state["source_approval"] = approval_for(path, checked)
             state["approval_id"] = sha256(json.dumps([state["source_approval"], change, context],
@@ -156,14 +156,18 @@ def main():
             try:
                 records = read_records(workspace)
                 group = records.setdefault(change["path"], {})
-                if not isinstance(group, dict) or group.get(change["symbol"]) != change["before"]:
+                previous = group.get(change["symbol"]) if isinstance(group, dict) else None
+                if not isinstance(group, dict) or reviewed_fields(previous) != reviewed_fields(change["before"]):
                     raise ValueError("The intent record changed. Review a new preview.")
                 if lookup(workspace, relative, source, context["line"]) != context["result"]:
                     raise ValueError("The intent context changed. Review a new preview.")
-                group[change["symbol"]] = change["after"]
+                embedding = {"dirty": True}
+                if previous and previous["intent"] == change["after"]["intent"]:
+                    embedding = previous.get("embedding", embedding)
+                group[change["symbol"]] = {**change["after"], "embedding": embedding}
                 serialized = (json.dumps(records, indent=2, sort_keys=True) + "\n").encode()
-                if len(serialized) > 1048576:
-                    raise ValueError("The updated intent map exceeds 1 MiB.")
+                if len(serialized) > MAP_LIMIT:
+                    raise ValueError("The updated intent map exceeds 8 MiB.")
                 with NamedTemporaryFile(dir=workspace, delete=False) as stream:
                     staged = Path(stream.name)
                 try:

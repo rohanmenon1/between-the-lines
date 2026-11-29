@@ -9,12 +9,35 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 
 SCRIPT = Path(__file__).resolve().parent / "plugin" / "scripts" / "annotate.py"
 
 
 class FlowTest(unittest.TestCase):
+    def test_lazy_encoding(self):
+        sys.path.insert(0, str(SCRIPT.parent))
+        import intent
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "intent.json"
+            path.write_text(json.dumps({"example.py": {"a": {"intent": "Car."},
+                                                        "b": {"intent": "Banana."}}}))
+            original = intent.IntentEncoder.encode
+            with patch.object(intent.IntentEncoder, "encode", autospec=True, side_effect=original) as encode:
+                intent.search(root, "automobile")
+                self.assertEqual(encode.call_count, 3)
+                first = path.read_bytes()
+                intent.search(root, "vehicle")
+                self.assertEqual(encode.call_count, 4)
+                self.assertEqual(path.read_bytes(), first)
+                records = json.loads(first)
+                self.assertFalse(records["example.py"]["a"]["embedding"]["dirty"])
+                records["example.py"]["a"]["intent"] = "Bus."
+                path.write_text(json.dumps(records))
+                intent.search(root, "transport")
+                self.assertEqual([call.args[1] for call in encode.call_args_list[-2:]], ["transport", "Bus."])
     def test_fresh_session_intent_tool(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)
@@ -111,6 +134,7 @@ class FlowTest(unittest.TestCase):
             self.assertIn("stale", request("apply", approval)["error"])
             file.write_bytes(changed)
             self.assertEqual(request("apply", approval), {"applied": True})
+            self.assertTrue(json.loads(intent.read_bytes())["fixture.py"]["total"]["embedding"]["dirty"])
             self.assertIn("helper.py", json.loads(intent.read_bytes()))
             messages = [
                 {"id": 1, "method": "initialize", "params": {}},

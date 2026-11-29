@@ -1,6 +1,7 @@
 """Resolve direct Python calls against approved, Git-tracked intent."""
 
 import ast
+import base64
 import json
 import math
 import struct
@@ -8,10 +9,12 @@ import re
 from collections import Counter
 from hashlib import sha256
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 
 FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
 DEFINITIONS = (*FUNCTIONS, ast.ClassDef)
+MAP_LIMIT = 8 * 1024 * 1024
 
 
 def source_path(workspace: Path, relative: str) -> Path:
@@ -125,9 +128,9 @@ def read_records(root):
         raise ValueError("intent.json must be a regular repository file.")
     try:
         with file.open("rb") as stream:
-            raw = stream.read(1048577)
-        if len(raw) > 1048576:
-            raise ValueError("intent.json exceeds 1 MiB.")
+            raw = stream.read(MAP_LIMIT + 1)
+        if len(raw) > MAP_LIMIT:
+            raise ValueError("intent.json exceeds 8 MiB.")
         records = json.loads(raw)
     except FileNotFoundError:
         records = {}
@@ -178,6 +181,64 @@ def lookup(root, relative, source, line=None, *, symbol=None):
 
 
 MODEL = Path(__file__).resolve().parents[1] / "model"
+ENCODER_ID = "potion-base-2M@389b9f64/wordpiece-pool-v1"
+
+
+def reviewed_fields(entry):
+    if not isinstance(entry, dict):
+        return entry
+    return {key: value for key, value in entry.items() if key != "embedding"}
+
+
+def entry_vector(entry, encoder):
+    text = entry["intent"]
+    key = sha256((ENCODER_ID + "\0" + text).encode()).hexdigest()
+    cached = entry.get("embedding")
+    if isinstance(cached, dict) and cached.get("dirty") is False and cached.get("key") == key:
+        try:
+            raw = base64.b64decode(cached["vector"], validate=True)
+            if not raw:
+                return (), None
+            vector = encoder.row.unpack(raw)
+            if all(map(math.isfinite, vector)):
+                return vector, None
+        except (ValueError, TypeError, KeyError, struct.error):
+            pass
+    vector = encoder.encode(text)
+    raw = encoder.row.pack(*vector) if vector else b""
+    update = {"dirty": False, "key": key, "vector": base64.b64encode(raw).decode("ascii")}
+    return encoder.row.unpack(raw) if raw else (), update
+
+
+def persist_embeddings(root, updates):
+    lock = root / ".intent.json.lock"
+    try:
+        lock.touch(exist_ok=False)
+    except (FileExistsError, PermissionError):
+        return
+    try:
+        records = read_records(root)
+        changed = False
+        for relative, symbol, text, cache in updates:
+            group = records.get(relative)
+            entry = group.get(symbol) if isinstance(group, dict) else None
+            if isinstance(entry, dict) and entry.get("intent") == text and entry.get("embedding") != cache:
+                entry["embedding"] = cache
+                changed = True
+        if changed:
+            data = (json.dumps(records, indent=2, sort_keys=True) + "\n").encode()
+            if len(data) <= MAP_LIMIT:
+                with NamedTemporaryFile(dir=root, delete=False) as stream:
+                    staged = Path(stream.name)
+                    try:
+                        stream.write(data)
+                        stream.close()
+                        staged.replace(root / "intent.json")
+                    finally:
+                        stream.close()
+                        staged.unlink(missing_ok=True)
+    finally:
+        lock.unlink()
 
 
 class IntentEncoder:
@@ -223,6 +284,7 @@ class IntentEncoder:
 def search(root, query):
     records = read_records(root)
     candidates = []
+    updates = []
     with (MODEL / "model.safetensors").open("rb") as weights:
         encoder = IntentEncoder(weights)
         wanted = encoder.encode(query)
@@ -233,7 +295,9 @@ def search(root, query):
             for symbol, entry in group.items():
                 if not isinstance(entry, dict) or not isinstance(entry.get("intent"), str):
                     continue
-                vector = encoder.encode(entry["intent"])
+                vector, update = entry_vector(entry, encoder)
+                if update is not None:
+                    updates.append((relative, symbol, entry["intent"], update))
                 similarity = sum(a * b for a, b in zip(wanted, vector))
                 if similarity >= 0.25:
                     ranked.append((symbol, similarity))
@@ -254,5 +318,7 @@ def search(root, query):
                 if checked["status"] == "current":
                     candidates.append({"path": str(file), "symbol": symbol, "line": node.lineno,
                                        "intent": checked["intent"], "cosine_similarity": score})
+    if updates:
+        persist_embeddings(root, updates)
     candidates.sort(key=lambda item: (-item["cosine_similarity"], item["path"], item["symbol"]))
     return {"candidates": candidates[:5]}
