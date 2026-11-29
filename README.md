@@ -1,8 +1,8 @@
 # Between the Lines
 
-Suppose you ask Codex to convert customer names to ASCII because an old export tool can’t read Unicode. A month later, someone sees the conversion and wonders whether it belongs in the database too. The detail they need was in your request: **only the export needs ASCII**.
+“Skip the welcome email when importing accounts. Those customers already use the app.”
 
-Between the Lines helps keep decisions like that close to the code. When Codex edits a Python function, the plugin uses your request and the changed code to draft a short comment. You review the wording before it saves anything to the repository.
+Between the Lines saves that reason alongside the Python function Codex edits. When someone later combines the import and signup flows, they can see why only new signups should get the email. You review the comment and its intent record before either goes into the repo.
 
 ## Install the Codex plugin
 
@@ -19,7 +19,7 @@ Review the plugin’s hooks in Codex, then give it a Python task as you normally
 
 At the end of a supported edit, Codex can propose one comment for a function it changed. The preview shows the source diff, the part of your request that supports the comment, and the record it plans to write to `intent.json`. If the explanation is accurate, reply with the `Apply` command shown in the preview. The plugin checks that the source still matches what you reviewed, then writes the comment and the record. You can commit both with the code.
 
-A later session can look up a function by name or search for a decision in plain English. For example, asking about “customer names in exports” can turn up the reviewed explanation even if the function is called `normalize`. Semantic search runs locally using bundled embeddings. Each result includes a source location so you can check whether it answers your question.
+A later session can look up a function by name or search for “who gets a welcome email?” The plugin searches reviewed intent locally and returns the source locations so you can check the matches.
 
 Each record also includes a fingerprint of the function’s abstract syntax tree (AST). If the function changes, the plugin withholds the old explanation until someone reviews it again. A matching fingerprint tells you the function’s definition still matches the reviewed version. A change in a dependency can still affect its behavior. See the [plugin documentation](https://github.com/rohanmenon1/between-the-lines/tree/marketplace) for supported calls and file layouts.
 
@@ -39,7 +39,7 @@ The extension checks Python ASTs and Java syntax before inserting comments. A co
 
 ## Work on the project
 
-The [Codex plugin source](https://github.com/rohanmenon1/between-the-lines/tree/codex-plugin-minimal/codex-minimal) includes the hooks, intent search, and installation tests. Plugin releases use tags such as `codex-v0.4.1`. CI installs and tests the package on Windows before publishing the ZIP and updating the public marketplace.
+The [Codex plugin source](codex-minimal/) includes the hooks, intent search, and installation tests. Plugin releases use tags such as `codex-v0.4.1`. CI installs and tests the package on Windows before publishing the ZIP and updating the public marketplace.
 
 For the VS Code extension, start with [the architecture](docs/architecture.md). The extension lives in `src/`, the Python worker in `worker/`, and the build and test scripts in `scripts/`. The [Windows build instructions](https://github.com/rohanmenon1/between-the-lines/blob/46382806f78e0af61a3ebce8a6199c41a4d63c8f/README.md#develop-on-windows) list the pinned dependencies and packaging commands.
 

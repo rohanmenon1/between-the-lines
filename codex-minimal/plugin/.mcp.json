@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "between-the-lines": {
+      "command": "python",
+      "cwd": "./scripts",
+      "args": ["-I", "-B", "intent_server.py"]
+    }
+  }
+}
