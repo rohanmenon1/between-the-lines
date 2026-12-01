@@ -233,9 +233,8 @@ def _verify_client_plugin(executable, config_arguments, catalog_path, environmen
         detail = request(2, "plugin/read", {"marketplacePath": str(catalog_path), "pluginName": "between-the-lines"})["plugin"]
         _write(directory / "client-plugin-preflight.json", detail)
         if (not detail["summary"].get("installed") or not detail["summary"].get("enabled")
-                or len(detail.get("hooks", [])) != 4 or "between-the-lines" not in detail.get("mcpServers", [])
-                or not detail.get("skills")):
-            raise ValueError("Codex did not discover the installed skill, four hooks and local MCP server; no inference was started.")
+                or len(detail.get("hooks", [])) != 4 or "between-the-lines" not in detail.get("mcpServers", [])):
+            raise ValueError("Codex did not discover the installed four hooks and local MCP server; no inference was started.")
         thread = request(3, "thread/start", {"cwd": str(directory), "ephemeral": True})["thread"]
         deadline = time.monotonic() + 25
         identifier = 4
@@ -309,8 +308,8 @@ def verify_live(bundle, directory, codex_executable):
     client_preflight = _verify_client_plugin(codex_executable, ["-c", trust, "-c", marketplaces, "-c", plugins],
                                               catalog_path, environment, directory)
     prompt = (PROMPT + " Edit rank.py using apply_patch. Let between-the-lines handle annotations through its own tools; "
-              "do not add comments with your implementation patch. Read rank.py, applicable AGENTS.md instructions, "
-              "and the between-the-lines SKILL.md when its workflow requires it. "
+              "do not add comments with your implementation patch. Read rank.py "
+              "and follow the annotation workflow supplied by the hook. "
               "Do not inspect test logs, catalogs or internal state. Finish normally after the code change.")
     command = [str(codex_executable), "--no-daemon", "--disable", "apps", "exec", "--ignore-user-config", "--ephemeral",
                "--skip-git-repo-check", "--approve-for-me", "--dangerously-bypass-hook-trust",

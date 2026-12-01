@@ -1,12 +1,16 @@
 name: Codex plugin
 
 on:
+  pull_request:
+    paths:
+      - 'codex/**'
+      - '.github/workflows/codex.yml'
   push:
-    branches: [main, codex-plugin-minimal]
+    branches: [main]
     tags: ['codex-v*']
     paths:
-      - 'codex-minimal/**'
-      - '.github/workflows/codex-minimal.yml'
+      - 'codex/**'
+      - '.github/workflows/codex.yml'
 
 permissions:
   contents: read
@@ -20,22 +24,22 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python codex-minimal/test_flow.py
+      - run: python codex/test_flow.py
       - name: Measure native Windows stdio process overhead
-        run: ./codex-minimal/measure_windows_floor.ps1
+        run: ./codex/measure_windows_floor.ps1
         shell: pwsh
       - name: Measure MCP memory and lookup latency
-        run: ./codex-minimal/measure_server.ps1
+        run: ./codex/measure_server.ps1
         shell: pwsh
       - name: Package and exercise installed Codex plugin
         shell: pwsh
         run: |
           $zip = Join-Path $env:RUNNER_TEMP 'between-the-lines-codex.zip'
-          git archive --format=zip --output=$zip HEAD:codex-minimal .agents plugin README.md LICENSE CHANGELOG.md
+          git archive --format=zip --output=$zip --add-file=README.md HEAD:codex .agents plugin LICENSE
           npm install --prefix "$env:RUNNER_TEMP/codex-cli" @openai/codex@0.172.0
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $exe = Get-ChildItem "$env:RUNNER_TEMP/codex-cli" -Recurse -Filter codex.exe | Select-Object -First 1
-          python codex-minimal/test_codex_install.py $exe.FullName $zip
+          python codex/test_codex_install.py $exe.FullName $zip
       - uses: actions/upload-artifact@v4
         with:
           name: codex-plugin-tested
@@ -61,14 +65,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          version=$(jq -er .version codex-minimal/plugin/.codex-plugin/plugin.json)
+          version=$(jq -er .version codex/plugin/.codex-plugin/plugin.json)
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$GITHUB_REF_NAME" == "codex-v$version" ]]
           cd dist
           asset="between-the-lines-codex-$version.zip"
           mv between-the-lines-codex.zip "$asset"
           sha256sum "$asset" > SHA256SUMS
           cd ..
-          tip=$(git subtree split --prefix=codex-minimal HEAD)
+          git fetch origin refs/heads/marketplace
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          tip=$(git commit-tree HEAD:codex -p FETCH_HEAD -m "Publish $GITHUB_REF_NAME")
           git push origin "$tip:refs/heads/marketplace"
           gh release create "$GITHUB_REF_NAME" "dist/$asset" dist/SHA256SUMS --verify-tag \
-            --title "Between the Lines for Codex $version" --notes-file codex-minimal/CHANGELOG.md
+            --title "Between the Lines for Codex $version" --generate-notes

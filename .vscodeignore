@@ -24,7 +24,6 @@ models/**
 **/*.map
 **/*.ts
 tsconfig.json
-AGENTS.md
 .local-context/**
 
 **/.env
@@ -39,3 +38,4 @@ eval/**
 plugin_runtime/**
 codex-plugin/**
 .agents/**
+codex/**

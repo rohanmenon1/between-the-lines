@@ -17,7 +17,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME_NAME = "between-the-lines-plugin"
 TEMPLATE_FILES = (".codex-plugin/plugin.json", ".mcp.json",
-                  "hooks/hooks.json", "scripts/invoke-hook.ps1", "skills/annotate/SKILL.md", "README.md")
+                  "hooks/hooks.json", "scripts/invoke-hook.ps1")
 DEPENDENCIES = ("tree-sitter", "tree-sitter-java", "pyinstaller")
 REQUIRED_TOOLS = {"pending_annotations", "get_annotation_context", "preview_annotation",
                   "apply_annotation", "skip_annotation", "undo_annotation", "context_history", "retire_context"}
@@ -61,8 +61,7 @@ def validate_template(root=ROOT):
     manifest = json.loads((template / ".codex-plugin/plugin.json").read_text(encoding="utf-8"))
     if manifest.get("name") != "between-the-lines" or not isinstance(manifest.get("version"), str) or not manifest["version"]:
         raise ValueError("The canonical compatibility manifest needs its stable identity and version.")
-    if (manifest.get("mcpServers") != "./.mcp.json" or manifest.get("hooks") != "./hooks/hooks.json"
-            or manifest.get("skills") != "./skills/"):
+    if (manifest.get("mcpServers") != "./.mcp.json" or manifest.get("hooks") != "./hooks/hooks.json"):
         raise ValueError("The compatibility manifest must explicitly declare its packaged runtime components.")
     mcp = json.loads((template / ".mcp.json").read_text(encoding="utf-8"))["mcpServers"]["between-the-lines"]
     expected_command = "${PLUGIN_ROOT}/runtime/between-the-lines-plugin/between-the-lines-plugin.exe"

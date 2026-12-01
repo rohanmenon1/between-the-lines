@@ -12,7 +12,6 @@ from package_codex_plugin_source import ROOT, _member, source_files
 
 
 REQUIRED_FILES = (
-    "CHANGELOG.md",
     "src/extension.ts", "src/runtime.ts", "src/view.ts", "src/automaticController.ts",
     "media/sidebar.css", "media/sidebar.js", "media/icon.svg", "config/model.json",
     "scripts/build_worker.py", "scripts/package_extension.py", "scripts/package_extension_source.py",
@@ -24,10 +23,6 @@ def snapshot(root=ROOT):
     """Share the complete project's source allowlist; version this release as the VSIX."""
     root = Path(root).resolve(strict=True)
     files = source_files(root)
-    changelog = root / "CHANGELOG.md"
-    if not changelog.is_file() or changelog.is_symlink() or not changelog.resolve().is_relative_to(root):
-        raise ValueError("The release changelog is missing or linked.")
-    files["CHANGELOG.md"] = changelog
     if any(name not in files for name in REQUIRED_FILES):
         raise ValueError("The checkout lacks source needed to rebuild the extension.")
     content = {name: path.read_bytes() for name, path in files.items()}

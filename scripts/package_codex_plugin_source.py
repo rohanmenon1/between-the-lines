@@ -11,7 +11,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 ROOT_FILES = (
-    "AGENTS.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "README.md", ".gitignore", ".vscodeignore",
+    "LICENSE", "THIRD_PARTY_NOTICES.txt", "README.md", ".gitignore", ".vscodeignore",
     "package.json", "package-lock.json", "tsconfig.json", "worker/requirements.txt", "worker/worker.spec",
     "plugin_runtime/plugin.spec", "plugin_runtime/requirements-build.txt",
 )
@@ -22,9 +22,9 @@ SOURCE_DIRECTORIES = (
 )
 REQUIRED_FILES = ROOT_FILES + (
     "codex-plugin/.codex-plugin/plugin.json", "codex-plugin/.mcp.json", "codex-plugin/hooks/hooks.json",
-    "codex-plugin/marketplace.json", "codex-plugin/README.md",
+    "codex-plugin/marketplace.json",
     "codex-plugin/Install.cmd",
-    "codex-plugin/skills/annotate/SKILL.md", "codex-plugin/scripts/invoke-hook.ps1",
+    "codex-plugin/scripts/invoke-hook.ps1",
     "plugin_runtime/between_the_lines_plugin/__init__.py", "plugin_runtime/between_the_lines_plugin/__main__.py", "plugin_runtime/between_the_lines_plugin/coordinator.py",
     "plugin_runtime/between_the_lines_plugin/store.py", "plugin_runtime/between_the_lines_plugin/annotations.py",
     "plugin_runtime/between_the_lines_plugin/mcp.py", "worker/btl_agent/__init__.py", "worker/btl_agent/history.py",
