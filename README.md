@@ -13,7 +13,7 @@ codex plugin marketplace add rohanmenon1/between-the-lines@marketplace
 codex plugin add between-the-lines@between-the-lines
 ```
 
-Review the plugin’s hooks in Codex, then give it a Python task as you normally would. If your CLI supports only `codex plugin marketplace`, install **between-the-lines** from the Codex plugin directory after running the first command. The [0.4.1 release](https://github.com/rohanmenon1/between-the-lines/releases/tag/codex-v0.4.1) also includes a ZIP and checksum.
+Review the plugin’s hooks in Codex, then give it a Python task as you normally would. If your CLI supports only `codex plugin marketplace`, install **between-the-lines** from the Codex plugin directory after adding the marketplace. The [0.4.1 release](https://github.com/rohanmenon1/between-the-lines/releases/tag/codex-v0.4.1) also includes a ZIP and checksum.
 
 ## What happens during an edit?
 
@@ -39,7 +39,9 @@ The extension checks Python ASTs and Java syntax before inserting comments. A co
 
 ## Work on the project
 
-The [Codex plugin source](codex-minimal/) includes the hooks, intent search, and installation tests. Plugin releases use tags such as `codex-v0.4.1`. CI installs and tests the package on Windows before publishing the ZIP and updating the public marketplace.
+The [Codex plugin source](codex/) includes the hooks, intent search, and installation tests. Plugin releases use tags such as `codex-v0.4.1`. CI installs and tests the package on Windows before publishing the ZIP and updating the public marketplace.
+
+The separate `codex-plugin/` directory contains templates for the Windows runtime bundle.
 
 For the VS Code extension, start with [the architecture](https://github.com/rohanmenon1/between-the-lines/blob/codex-v0.4.1/docs/architecture.md). The extension lives in `src/`, the Python worker in `worker/`, and the build and test scripts in `scripts/`. The [Windows build instructions](https://github.com/rohanmenon1/between-the-lines/blob/46382806f78e0af61a3ebce8a6199c41a4d63c8f/README.md#develop-on-windows) list the pinned dependencies and packaging commands.
 

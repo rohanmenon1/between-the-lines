@@ -38,3 +38,4 @@ eval/**
 plugin_runtime/**
 codex-plugin/**
 .agents/**
+codex/**
