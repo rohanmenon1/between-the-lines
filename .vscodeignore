@@ -24,7 +24,6 @@ models/**
 **/*.map
 **/*.ts
 tsconfig.json
-AGENTS.md
 .local-context/**
 
 **/.env

@@ -2,7 +2,6 @@
   "name": "between-the-lines",
   "version": "0.1.0",
   "description": "Preserve coding-task intent in source comments, with captured originals and checked edits.",
-  "skills": "./skills/",
   "mcpServers": "./.mcp.json",
   "hooks": "./hooks/hooks.json",
   "requires_local_executor": true,

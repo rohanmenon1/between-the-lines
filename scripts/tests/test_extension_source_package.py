@@ -29,7 +29,7 @@ class ExtensionSourcePackageTests(unittest.TestCase):
                                              "packages": {"": {"version": "0.4.1"}}})
         self.write_json("codex-plugin/.codex-plugin/plugin.json", {
             "name": "between-the-lines", "version": "0.1.0", "mcpServers": "./.mcp.json",
-            "hooks": "./hooks/hooks.json", "skills": "./skills/"})
+            "hooks": "./hooks/hooks.json"})
         self.mcp = {"mcpServers": {"between-the-lines": {
             "command": "${PLUGIN_ROOT}/runtime/between-the-lines-plugin/between-the-lines-plugin.exe",
             "args": ["--mcp"], "cwd": "${PLUGIN_ROOT}"}}}

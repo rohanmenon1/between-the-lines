@@ -31,7 +31,7 @@ jobs:
         shell: pwsh
         run: |
           $zip = Join-Path $env:RUNNER_TEMP 'between-the-lines-codex.zip'
-          git archive --format=zip --output=$zip HEAD:codex-minimal .agents plugin README.md LICENSE CHANGELOG.md
+          git archive --format=zip --output=$zip --add-file=README.md HEAD:codex-minimal .agents plugin LICENSE
           npm install --prefix "$env:RUNNER_TEMP/codex-cli" @openai/codex@0.172.0
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $exe = Get-ChildItem "$env:RUNNER_TEMP/codex-cli" -Recurse -Filter codex.exe | Select-Object -First 1
@@ -71,4 +71,4 @@ jobs:
           tip=$(git subtree split --prefix=codex-minimal HEAD)
           git push origin "$tip:refs/heads/marketplace"
           gh release create "$GITHUB_REF_NAME" "dist/$asset" dist/SHA256SUMS --verify-tag \
-            --title "Between the Lines for Codex $version" --notes-file codex-minimal/CHANGELOG.md
+            --title "Between the Lines for Codex $version" --generate-notes
