@@ -1,8 +1,10 @@
 # Between the Lines
 
-“Keep the songs in the order I added them. I made this playlist for the drive home.”
+You can start building a project in Codex and pick up where you left off in Claude. But how much of what you originally asked for survives that transition?
 
-The code preserves the order, but it doesn’t say why. Between the Lines lets you save that reason with the function. Later, when someone asks Codex to sort the music library alphabetically, it can look up why playlists have their own order.
+You can ask the agent to write a Markdown file summarizing its work, but that summary is itself an interpretation of your requirements. It can give more weight to the agent’s implementation decisions than to your original intent. With every subsequent handoff, these discrepancies can compound.
+
+Between the Lines is a Codex plugin that captures developer intent from prompts through turn-based hooks and preserves it in code comments and a repository-wide intent map. An MCP server allows future agents to retrieve the intent behind individual functions or find functions by describing their behavior.
 
 ## Install the Codex plugin
 
@@ -19,7 +21,7 @@ Review the plugin’s hooks in Codex, then give it a Python task as you normally
 
 At the end of a supported edit, Codex can propose one comment for a function it changed. The preview shows the source diff, the part of your request that supports the comment, and the record it plans to write to `intent.json`. If the explanation is accurate, reply with the `Apply` command shown in the preview. The plugin checks that the source still matches what you reviewed, then writes the comment and the record. You can commit both with the code.
 
-A later session can look up a function by name or search for “why do playlists keep their order?” The plugin searches reviewed intent locally and returns the source locations so you can check the matches.
+Search runs locally over approved explanations and returns a source location for each match.
 
 Each record also includes a fingerprint of the function’s abstract syntax tree (AST). If the function changes, the plugin withholds the old explanation until someone reviews it again. A matching fingerprint tells you the function’s definition still matches the reviewed version. A change in a dependency can still affect its behavior. See the [plugin documentation](https://github.com/rohanmenon1/between-the-lines/tree/marketplace) for supported calls and file layouts.
 
